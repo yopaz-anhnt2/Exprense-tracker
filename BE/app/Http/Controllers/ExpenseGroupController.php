@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ExpenseGroup;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class ExpenseGroupController extends Controller
@@ -31,6 +32,7 @@ class ExpenseGroupController extends Controller
         ]);
 
         $group->users()->attach($user->id);
+        $this->seedDefaultCategories($user, $group);
         $user->forceFill(['current_expense_group_id' => $group->id])->save();
 
         return response()->json([
@@ -51,6 +53,11 @@ class ExpenseGroupController extends Controller
             ->firstOrFail();
 
         $user->expenseGroups()->syncWithoutDetaching([$group->id]);
+
+        if (! $group->categories()->exists()) {
+            $this->seedDefaultCategories($user, $group);
+        }
+
         $user->forceFill(['current_expense_group_id' => $group->id])->save();
 
         return response()->json([
@@ -87,5 +94,15 @@ class ExpenseGroupController extends Controller
             'is_owner' => $group->owner_id === $userId,
             'owner_name' => $group->owner?->name,
         ];
+    }
+
+    private function seedDefaultCategories(User $user, ExpenseGroup $group): void
+    {
+        foreach (config('categories.defaults') as $category) {
+            $user->categories()->create([
+                ...$category,
+                'expense_group_id' => $group->id,
+            ]);
+        }
     }
 }

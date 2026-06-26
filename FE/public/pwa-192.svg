@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="128" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="128" fill="url(#gloss)"/>
+
+  <!-- ground shadow -->
+  <ellipse cx="248" cy="452" rx="128" ry="18" fill="#0F172A" fill-opacity=".18"/>
+
+  <!-- coin dropping in -->
+  <circle cx="248" cy="150" r="40" fill="#FBBF24"/>
+  <circle cx="248" cy="150" r="40" fill="url(#coinGloss)"/>
+  <path d="M248 132 V168 M234 141 H262 M234 159 H262" stroke="#B45309" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- ear -->
+  <path d="M324 214 L378 196 L362 252 Z" fill="#F1F5F9"/>
+
+  <!-- body -->
+  <ellipse cx="246" cy="312" rx="152" ry="120" fill="#FFFFFF"/>
+  <!-- snout -->
+  <ellipse cx="386" cy="322" rx="40" ry="48" fill="#F1F5F9"/>
+  <circle cx="374" cy="322" r="7" fill="#94A3B8"/>
+  <circle cx="398" cy="322" r="7" fill="#94A3B8"/>
+  <!-- eye -->
+  <circle cx="350" cy="280" r="10" fill="#1E293B"/>
+  <!-- legs -->
+  <rect x="150" y="404" width="40" height="44" rx="14" fill="#FFFFFF"/>
+  <rect x="300" y="404" width="40" height="44" rx="14" fill="#FFFFFF"/>
+  <!-- coin slot -->
+  <rect x="206" y="210" width="80" height="16" rx="8" fill="#0E7490"/>
+
+  <defs>
+    <linearGradient id="bg" x1="64" y1="48" x2="448" y2="468" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0EA5E9"/>
+      <stop offset="1" stop-color="#14B8A6"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="256" y1="0" x2="256" y2="300" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="coinGloss" x1="248" y1="110" x2="248" y2="190" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+</svg>

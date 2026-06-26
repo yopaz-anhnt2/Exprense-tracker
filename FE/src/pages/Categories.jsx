@@ -4,9 +4,9 @@ import { useAuth } from '../auth';
 import Modal from '../components/Modal';
 
 const ICONS = ['💰', '💵', '🎁', '🍜', '🚗', '🛍️', '🧾', '🎬', '🏠', '💊', '📚', '✈️', '🎮', '☕'];
-const COLORS = ['#6366f1', '#22c55e', '#f97316', '#3b82f6', '#ec4899', '#ef4444', '#a855f7', '#14b8a6'];
+const COLORS = ['#0ea5e9', '#22c55e', '#f97316', '#3b82f6', '#ec4899', '#ef4444', '#a855f7', '#14b8a6'];
 
-const blank = { name: '', type: 'expense', icon: '💰', color: '#6366f1' };
+const blank = { name: '', type: 'expense', icon: '💰', color: '#0ea5e9' };
 
 export default function Categories() {
   const { currentGroup } = useAuth();

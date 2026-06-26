@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\ExpenseGroup;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -64,5 +65,53 @@ class ExpenseGroupFeatureTest extends TestCase
 
         $this->withToken($memberToken)->deleteJson("/api/transactions/{$transactionId}")
             ->assertOk();
+    }
+
+    public function test_creating_new_group_seeds_default_categories_for_that_group(): void
+    {
+        $user = $this->postJson('/api/register', [
+            'name' => 'Alice',
+            'email' => 'alice@example.com',
+            'password' => 'secret123',
+        ])->assertCreated()->json();
+
+        $response = $this->withToken($user['token'])->postJson('/api/expense-groups', [
+            'name' => 'Gia dinh Alice',
+        ])->assertCreated();
+
+        $groupId = $response->json('group.id');
+
+        $categories = $this->withToken($user['token'])->getJson('/api/categories')
+            ->assertOk()
+            ->json();
+
+        $this->assertCount(count(config('categories.defaults')), $categories);
+        $this->assertSame($groupId, $categories[0]['expense_group_id']);
+    }
+
+    public function test_join_seeds_default_categories_only_when_group_has_none(): void
+    {
+        $owner = $this->postJson('/api/register', [
+            'name' => 'Owner',
+            'email' => 'owner@example.com',
+            'password' => 'secret123',
+        ])->assertCreated()->json();
+
+        $member = $this->postJson('/api/register', [
+            'name' => 'Member',
+            'email' => 'member@example.com',
+            'password' => 'secret123',
+        ])->assertCreated()->json();
+
+        $group = ExpenseGroup::findOrFail($owner['user']['current_expense_group']['id']);
+        $group->categories()->delete();
+
+        $this->assertSame(0, $group->categories()->count());
+
+        $this->withToken($member['token'])->postJson('/api/expense-groups/join', [
+            'invite_code' => $group->invite_code,
+        ])->assertOk();
+
+        $this->assertSame(count(config('categories.defaults')), $group->fresh()->categories()->count());
     }
 }

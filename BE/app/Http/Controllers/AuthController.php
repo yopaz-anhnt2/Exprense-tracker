@@ -108,6 +108,7 @@ class AuthController extends Controller
                 'name' => $user->currentExpenseGroup->name,
                 'invite_code' => $user->currentExpenseGroup->invite_code,
                 'owner_id' => $user->currentExpenseGroup->owner_id,
+                'members_count' => $user->currentExpenseGroup->users()->count(),
             ] : null,
             'expense_groups' => $user->expenseGroups->map(fn (ExpenseGroup $group) => [
                 'id' => $group->id,

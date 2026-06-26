@@ -4,11 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\ExpenseGroup;
 use App\Models\Transaction;
+use App\Services\ExpenseGroupNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class TransactionController extends Controller
 {
+    public function __construct(private readonly ExpenseGroupNotificationService $notificationService)
+    {
+    }
+
     public function index(Request $request)
     {
         $group = $this->currentGroup($request);
@@ -42,6 +47,12 @@ class TransactionController extends Controller
             'expense_group_id' => $group->id,
         ]);
 
+        $this->notificationService->notifyTransactionCreated(
+            $group,
+            $request->user(),
+            $transaction->loadMissing('category')
+        );
+
         return response()->json($transaction->load(['category', 'user:id,name']), 201);
     }
 
@@ -50,8 +61,27 @@ class TransactionController extends Controller
         $this->authorizeEditor($request, $transaction);
 
         $data = $this->validateData($request, true);
+        $changes = [];
+
+        foreach ($data as $field => $value) {
+            if ($transaction->{$field} != $value) {
+                $changes[$field] = [
+                    'from' => $transaction->{$field},
+                    'to' => $value,
+                ];
+            }
+        }
 
         $transaction->update($data);
+
+        if ($changes !== []) {
+            $this->notificationService->notifyTransactionUpdated(
+                $this->currentGroup($request),
+                $request->user(),
+                $transaction->fresh()->loadMissing('category'),
+                $changes
+            );
+        }
 
         return response()->json($transaction->load(['category', 'user:id,name']));
     }
@@ -59,8 +89,20 @@ class TransactionController extends Controller
     public function destroy(Request $request, Transaction $transaction)
     {
         $this->authorizeEditor($request, $transaction);
+        $group = $this->currentGroup($request);
+        $snapshot = [
+            'transaction_id' => $transaction->id,
+            'type' => $transaction->type,
+            'amount' => (float) $transaction->amount,
+            'note' => $transaction->note,
+            'date' => $transaction->date?->format('Y-m-d'),
+            'category_id' => $transaction->category_id,
+            'expense_group_id' => $transaction->expense_group_id,
+        ];
 
         $transaction->delete();
+
+        $this->notificationService->notifyTransactionDeleted($group, $request->user(), $snapshot);
 
         return response()->json(['message' => 'Đã xóa giao dịch.']);
     }

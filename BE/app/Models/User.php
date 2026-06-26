@@ -45,6 +45,13 @@ class User extends Authenticatable
         return $this->hasMany(Transaction::class);
     }
 
+    public function expenseGroupNotifications()
+    {
+        return $this->belongsToMany(ExpenseGroupNotification::class, 'expense_group_notification_user')
+            ->withPivot('read_at')
+            ->withTimestamps();
+    }
+
     /**
      * Get the attributes that should be cast.
      *

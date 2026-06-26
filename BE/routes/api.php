@@ -3,6 +3,8 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ExpenseGroupController;
+use App\Http\Controllers\ExpenseGroupNotificationController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +20,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/expense-groups', [ExpenseGroupController::class, 'store']);
     Route::post('/expense-groups/join', [ExpenseGroupController::class, 'join']);
     Route::post('/expense-groups/{expenseGroup}/switch', [ExpenseGroupController::class, 'switch']);
+    Route::get('/expense-group-notifications', [ExpenseGroupNotificationController::class, 'index']);
+    Route::post('/expense-group-notifications/read-all', [ExpenseGroupNotificationController::class, 'markAllRead']);
+    Route::post('/expense-group-notifications/remind-fund', [ExpenseGroupNotificationController::class, 'remindFund'])
+        ->middleware('throttle:3,1'); // chống spam: tối đa 3 lần/phút mỗi người
+    Route::get('/push/vapid-public-key', [PushSubscriptionController::class, 'vapidPublicKey']);
+    Route::post('/push/subscriptions', [PushSubscriptionController::class, 'store']);
+    Route::delete('/push/subscriptions', [PushSubscriptionController::class, 'destroy']);
 
     Route::apiResource('categories', CategoryController::class)->except(['show']);
 

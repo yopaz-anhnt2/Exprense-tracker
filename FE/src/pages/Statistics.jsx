@@ -3,6 +3,7 @@ import api from '../api';
 import { useAuth } from '../auth';
 import { useFunds } from '../funds';
 import FundSelector from '../components/FundSelector';
+import TrendChart from '../components/TrendChart';
 import { currentMonth, formatMoney, monthLabel } from '../utils';
 
 export default function Statistics() {
@@ -10,10 +11,13 @@ export default function Statistics() {
   const { currentFundId } = useFunds();
   const [month, setMonth] = useState(currentMonth());
   const [stats, setStats] = useState(null);
+  const [trend, setTrend] = useState(null);
 
   useEffect(() => {
     if (!currentFundId) return;
-    api.get('/statistics', { params: { month, fund_id: currentFundId } }).then((res) => setStats(res.data));
+    const params = { month, fund_id: currentFundId };
+    api.get('/statistics', { params }).then((res) => setStats(res.data));
+    api.get('/statistics/trend', { params: { ...params, months: 6 } }).then((res) => setTrend(res.data.months));
   }, [month, currentGroup?.id, currentFundId]);
 
   const expenseCats = (stats?.by_category || [])
@@ -62,6 +66,13 @@ export default function Statistics() {
           </div>
         </div>
       </div>
+
+      <section className="card">
+        <div className="card-head">
+          <h2>Xu hướng 6 tháng</h2>
+        </div>
+        <TrendChart data={trend} />
+      </section>
 
       <section className="card">
         <div className="card-head">

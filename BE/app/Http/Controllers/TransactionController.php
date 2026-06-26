@@ -7,6 +7,7 @@ use App\Models\ExpenseGroup;
 use App\Models\Transaction;
 use App\Services\ExpenseGroupNotificationService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
 class TransactionController extends Controller
@@ -153,6 +154,50 @@ class TransactionController extends Controller
             'by_category' => $byCategory,
             'count' => $transactions->count(),
         ]);
+    }
+
+    /**
+     * Xu hướng thu/chi theo nhiều tháng (mặc định 6 tháng) của quỹ đang chọn.
+     */
+    public function trend(Request $request)
+    {
+        $group = $this->currentGroup($request);
+        $fund = $this->resolveFund($request, $group);
+        $months = max(3, min((int) $request->integer('months', 6), 12));
+
+        $end = $request->filled('month')
+            ? Carbon::createFromFormat('Y-m', $request->input('month'))->startOfMonth()
+            : now()->startOfMonth();
+        $start = $end->copy()->subMonths($months - 1);
+
+        $buckets = [];
+        for ($i = 0; $i < $months; $i++) {
+            $ym = $start->copy()->addMonths($i)->format('Y-m');
+            $buckets[$ym] = ['month' => $ym, 'income' => 0.0, 'expense' => 0.0];
+        }
+
+        $transactions = Transaction::query()
+            ->where('expense_fund_id', $fund->id)
+            ->whereBetween('date', [
+                $start->format('Y-m-d'),
+                $end->copy()->endOfMonth()->format('Y-m-d'),
+            ])
+            ->get(['type', 'amount', 'date']);
+
+        foreach ($transactions as $t) {
+            $ym = $t->date->format('Y-m');
+            if (isset($buckets[$ym])) {
+                $buckets[$ym][$t->type] += (float) $t->amount;
+            }
+        }
+
+        $points = array_map(function ($b) {
+            $b['balance'] = $b['income'] - $b['expense'];
+
+            return $b;
+        }, array_values($buckets));
+
+        return response()->json(['months' => $points]);
     }
 
     private function validateData(Request $request, bool $partial = false): array

@@ -821,6 +821,69 @@ a:hover {
   padding: 2px 8px;
 }
 
+/* ---------- Trend chart (Xu hướng) ---------- */
+.trend-legend {
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.trend-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.trend-legend i {
+  width: 12px;
+  height: 4px;
+  border-radius: 2px;
+}
+.trend-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.trend-axis {
+  fill: #94a3b8;
+  font-size: 9px;
+}
+.trend-deltas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.trend-delta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.trend-delta small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.trend-delta strong {
+  font-size: 16px;
+}
+.trend-delta span {
+  font-size: 12px;
+  font-weight: 600;
+}
+.trend-up-good {
+  color: var(--income);
+}
+.trend-down-bad {
+  color: var(--expense);
+}
+.trend-flat {
+  color: var(--muted);
+}
+
 /* ---------- Transaction list ---------- */
 .tx-list {
   list-style: none;

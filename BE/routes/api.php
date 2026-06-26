@@ -37,5 +37,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('categories', CategoryController::class)->except(['show']);
 
     Route::get('/statistics', [TransactionController::class, 'statistics']);
+    Route::get('/statistics/trend', [TransactionController::class, 'trend']);
     Route::apiResource('transactions', TransactionController::class)->except(['show']);
 });

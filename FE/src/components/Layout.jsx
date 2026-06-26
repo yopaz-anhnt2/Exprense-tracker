@@ -7,10 +7,11 @@ const links = [
   { to: '/transactions', label: 'Giao dịch', icon: '💸' },
   { to: '/statistics', label: 'Thống kê', icon: '📊' },
   { to: '/categories', label: 'Danh mục', icon: '🏷️' },
+  { to: '/groups', label: 'Nhóm', icon: '👥' },
 ];
 
 export default function Layout() {
-  const { user, logout } = useAuth();
+  const { user, currentGroup, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -45,6 +46,11 @@ export default function Layout() {
                   <strong>{user?.name}</strong>
                   <small>{user?.email}</small>
                 </div>
+              </div>
+              <div className="dropdown-group">
+                <span className="dropdown-label">Sổ hiện tại</span>
+                <strong>{currentGroup?.name || 'Chưa chọn nhóm'}</strong>
+                {currentGroup?.invite_code && <small>Mã mời: {currentGroup.invite_code}</small>}
               </div>
               <button className="dropdown-item" onClick={logout}>
                 <span>🚪</span> Đăng xuất

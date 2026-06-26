@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '../api';
+import { useAuth } from '../auth';
 import Modal from '../components/Modal';
 
 const ICONS = ['💰', '💵', '🎁', '🍜', '🚗', '🛍️', '🧾', '🎬', '🏠', '💊', '📚', '✈️', '🎮', '☕'];
@@ -8,6 +9,7 @@ const COLORS = ['#6366f1', '#22c55e', '#f97316', '#3b82f6', '#ec4899', '#ef4444'
 const blank = { name: '', type: 'expense', icon: '💰', color: '#6366f1' };
 
 export default function Categories() {
+  const { currentGroup } = useAuth();
   const [items, setItems] = useState([]);
   const [editing, setEditing] = useState(null); // object | null
   const [form, setForm] = useState(blank);
@@ -16,7 +18,7 @@ export default function Categories() {
   const load = () => api.get('/categories').then((res) => setItems(res.data));
   useEffect(() => {
     load();
-  }, []);
+  }, [currentGroup?.id]);
 
   const openNew = () => {
     setForm(blank);
@@ -59,7 +61,7 @@ export default function Categories() {
       <header className="page-head">
         <div>
           <h1>Danh mục</h1>
-          <p className="muted">Phân loại các khoản thu chi của bạn</p>
+          <p className="muted">Danh mục dùng chung cho {currentGroup?.name || 'sổ hiện tại'}</p>
         </div>
         <button className="btn btn-primary" onClick={openNew}>
           + Thêm danh mục

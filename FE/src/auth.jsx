@@ -25,6 +25,12 @@ export function AuthProvider({ children }) {
     setUser(data.user);
   };
 
+  const refreshProfile = async () => {
+    const { data } = await api.get('/me');
+    setUser(data);
+    return data;
+  };
+
   const login = async (email, password) => {
     const { data } = await api.post('/login', { email, password });
     persist(data);
@@ -45,8 +51,40 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
+  const createGroup = async (name) => {
+    await api.post('/expense-groups', { name });
+    return refreshProfile();
+  };
+
+  const joinGroup = async (inviteCode) => {
+    await api.post('/expense-groups/join', { invite_code: inviteCode.trim().toUpperCase() });
+    return refreshProfile();
+  };
+
+  const switchGroup = async (groupId) => {
+    await api.post(`/expense-groups/${groupId}/switch`);
+    return refreshProfile();
+  };
+
+  const groups = user?.expense_groups || [];
+  const currentGroup = user?.current_expense_group || null;
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        groups,
+        currentGroup,
+        loading,
+        login,
+        register,
+        logout,
+        refreshProfile,
+        createGroup,
+        joinGroup,
+        switchGroup,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

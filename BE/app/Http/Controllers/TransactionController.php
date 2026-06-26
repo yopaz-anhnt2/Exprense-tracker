@@ -2,14 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ExpenseGroup;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class TransactionController extends Controller
 {
     public function index(Request $request)
     {
-        $query = $request->user()->transactions()->with('category')->latest('date')->latest('id');
+        $group = $this->currentGroup($request);
+
+        $query = Transaction::query()
+            ->where('expense_group_id', $group->id)
+            ->with(['category', 'user:id,name'])
+            ->latest('date')
+            ->latest('id');
 
         if ($request->filled('type')) {
             $query->where('type', $request->type);
@@ -26,27 +34,31 @@ class TransactionController extends Controller
 
     public function store(Request $request)
     {
+        $group = $this->currentGroup($request);
         $data = $this->validateData($request);
 
-        $transaction = $request->user()->transactions()->create($data);
+        $transaction = $request->user()->transactions()->create([
+            ...$data,
+            'expense_group_id' => $group->id,
+        ]);
 
-        return response()->json($transaction->load('category'), 201);
+        return response()->json($transaction->load(['category', 'user:id,name']), 201);
     }
 
     public function update(Request $request, Transaction $transaction)
     {
-        $this->authorizeOwner($request, $transaction);
+        $this->authorizeEditor($request, $transaction);
 
         $data = $this->validateData($request, true);
 
         $transaction->update($data);
 
-        return response()->json($transaction->load('category'));
+        return response()->json($transaction->load(['category', 'user:id,name']));
     }
 
     public function destroy(Request $request, Transaction $transaction)
     {
-        $this->authorizeOwner($request, $transaction);
+        $this->authorizeEditor($request, $transaction);
 
         $transaction->delete();
 
@@ -60,9 +72,11 @@ class TransactionController extends Controller
     {
         $month = $request->input('month', now()->format('Y-m'));
         [$year, $m] = explode('-', $month);
+        $group = $this->currentGroup($request);
 
-        $transactions = $request->user()->transactions()
+        $transactions = Transaction::query()
             ->with('category')
+            ->where('expense_group_id', $group->id)
             ->whereYear('date', $year)
             ->whereMonth('date', $m)
             ->get();
@@ -97,9 +111,15 @@ class TransactionController extends Controller
     private function validateData(Request $request, bool $partial = false): array
     {
         $rule = $partial ? 'sometimes|required' : 'required';
+        $group = $this->currentGroup($request);
 
         return $request->validate([
-            'category_id' => 'nullable|exists:categories,id',
+            'category_id' => [
+                'nullable',
+                Rule::exists('categories', 'id')->where(
+                    fn ($query) => $query->where('expense_group_id', $group->id)
+                ),
+            ],
             'type' => "$rule|in:income,expense",
             'amount' => "$rule|numeric|min:0",
             'note' => 'nullable|string|max:255',
@@ -107,8 +127,19 @@ class TransactionController extends Controller
         ]);
     }
 
-    private function authorizeOwner(Request $request, Transaction $transaction): void
+    private function currentGroup(Request $request): ExpenseGroup
     {
-        abort_unless($transaction->user_id === $request->user()->id, 403, 'Không có quyền.');
+        $group = $request->user()->currentExpenseGroup;
+
+        abort_unless($group, 422, 'Bạn chưa chọn nhóm sổ thu chi.');
+
+        return $group;
+    }
+
+    private function authorizeEditor(Request $request, Transaction $transaction): void
+    {
+        $group = $this->currentGroup($request);
+
+        abort_unless($transaction->expense_group_id === $group->id, 403, 'Không có quyền.');
     }
 }

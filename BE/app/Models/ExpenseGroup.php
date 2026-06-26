@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
+
+class ExpenseGroup extends Model
+{
+    protected $fillable = ['name', 'invite_code', 'owner_id'];
+
+    protected static function booted(): void
+    {
+        static::creating(function (ExpenseGroup $group) {
+            if (! $group->invite_code) {
+                $group->invite_code = static::generateInviteCode();
+            }
+        });
+    }
+
+    public static function generateInviteCode(): string
+    {
+        do {
+            $code = Str::upper(Str::random(8));
+        } while (static::query()->where('invite_code', $code)->exists());
+
+        return $code;
+    }
+
+    public function owner()
+    {
+        return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    public function users()
+    {
+        return $this->belongsToMany(User::class)->withTimestamps();
+    }
+
+    public function categories()
+    {
+        return $this->hasMany(Category::class);
+    }
+
+    public function transactions()
+    {
+        return $this->hasMany(Transaction::class);
+    }
+}

@@ -6,7 +6,7 @@ import TransactionForm from '../components/TransactionForm';
 import { currentMonth, formatDate, formatMoney, monthLabel } from '../utils';
 
 export default function Dashboard() {
-  const { user } = useAuth();
+  const { user, currentGroup } = useAuth();
   const [stats, setStats] = useState(null);
   const [recent, setRecent] = useState([]);
   const [showForm, setShowForm] = useState(false);
@@ -17,7 +17,7 @@ export default function Dashboard() {
     api.get('/transactions', { params: { month } }).then((res) => setRecent(res.data.slice(0, 5)));
   };
 
-  useEffect(load, []);
+  useEffect(load, [currentGroup?.id]);
 
   const onSaved = () => {
     setShowForm(false);
@@ -29,7 +29,9 @@ export default function Dashboard() {
       <header className="page-head">
         <div>
           <h1>Xin chào, {user?.name} 👋</h1>
-          <p className="muted">Tổng quan {monthLabel(month).toLowerCase()}</p>
+          <p className="muted">
+            {currentGroup?.name || 'Sổ thu chi'} · {monthLabel(month).toLowerCase()}
+          </p>
         </div>
         <button className="btn btn-primary" onClick={() => setShowForm(true)}>
           + Thêm giao dịch
@@ -75,7 +77,10 @@ export default function Dashboard() {
                 </span>
                 <div className="tx-main">
                   <strong>{t.category?.name || 'Không phân loại'}</strong>
-                  <small>{t.note || formatDate(t.date)}</small>
+                  <small>
+                    {t.note || formatDate(t.date)}
+                    {t.user?.name ? ` · ${t.user.name}` : ''}
+                  </small>
                 </div>
                 <span className={`tx-amount ${t.type}`}>
                   {t.type === 'income' ? '+' : '-'}

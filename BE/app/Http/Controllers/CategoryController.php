@@ -9,7 +9,11 @@ class CategoryController extends Controller
 {
     public function index(Request $request)
     {
-        $query = $request->user()->categories()->latest();
+        $group = $this->currentGroup($request);
+
+        $query = Category::query()
+            ->where('expense_group_id', $group->id)
+            ->latest();
 
         if ($request->filled('type')) {
             $query->where('type', $request->type);
@@ -20,6 +24,8 @@ class CategoryController extends Controller
 
     public function store(Request $request)
     {
+        $group = $this->currentGroup($request);
+
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'type' => 'required|in:income,expense',
@@ -27,14 +33,17 @@ class CategoryController extends Controller
             'color' => 'nullable|string|max:20',
         ]);
 
-        $category = $request->user()->categories()->create($data);
+        $category = $request->user()->categories()->create([
+            ...$data,
+            'expense_group_id' => $group->id,
+        ]);
 
         return response()->json($category, 201);
     }
 
     public function update(Request $request, Category $category)
     {
-        $this->authorizeOwner($request, $category);
+        $this->authorizeGroupAccess($request, $category);
 
         $data = $request->validate([
             'name' => 'sometimes|required|string|max:255',
@@ -50,15 +59,28 @@ class CategoryController extends Controller
 
     public function destroy(Request $request, Category $category)
     {
-        $this->authorizeOwner($request, $category);
+        $this->authorizeGroupAccess($request, $category);
 
         $category->delete();
 
         return response()->json(['message' => 'Đã xóa danh mục.']);
     }
 
-    private function authorizeOwner(Request $request, Category $category): void
+    private function currentGroup(Request $request)
     {
-        abort_unless($category->user_id === $request->user()->id, 403, 'Không có quyền.');
+        $group = $request->user()->currentExpenseGroup;
+
+        abort_unless($group, 422, 'Bạn chưa chọn nhóm sổ thu chi.');
+
+        return $group;
+    }
+
+    private function authorizeGroupAccess(Request $request, Category $category): void
+    {
+        abort_unless(
+            $category->expense_group_id === $this->currentGroup($request)->id,
+            403,
+            'Không có quyền.'
+        );
     }
 }

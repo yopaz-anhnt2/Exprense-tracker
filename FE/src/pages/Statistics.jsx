@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import api from '../api';
+import { useAuth } from '../auth';
 import { currentMonth, formatMoney, monthLabel } from '../utils';
 
 export default function Statistics() {
+  const { currentGroup } = useAuth();
   const [month, setMonth] = useState(currentMonth());
   const [stats, setStats] = useState(null);
 
   useEffect(() => {
     api.get('/statistics', { params: { month } }).then((res) => setStats(res.data));
-  }, [month]);
+  }, [month, currentGroup?.id]);
 
   const expenseCats = (stats?.by_category || [])
     .filter((c) => c.type === 'expense')
@@ -24,7 +26,9 @@ export default function Statistics() {
       <header className="page-head">
         <div>
           <h1>Thống kê</h1>
-          <p className="muted">{monthLabel(month)}</p>
+          <p className="muted">
+            {currentGroup?.name || 'Sổ thu chi'} · {monthLabel(month)}
+          </p>
         </div>
         <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
       </header>

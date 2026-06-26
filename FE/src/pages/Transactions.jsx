@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import api from '../api';
+import { useAuth } from '../auth';
 import Modal from '../components/Modal';
 import TransactionForm from '../components/TransactionForm';
 import { currentMonth, formatDate, formatMoney, monthLabel } from '../utils';
 
 export default function Transactions() {
+  const { currentGroup } = useAuth();
   const [month, setMonth] = useState(currentMonth());
   const [filter, setFilter] = useState('all');
   const [items, setItems] = useState([]);
@@ -16,7 +18,7 @@ export default function Transactions() {
     api.get('/transactions', { params }).then((res) => setItems(res.data));
   };
 
-  useEffect(load, [month, filter]);
+  useEffect(load, [month, filter, currentGroup?.id]);
 
   const remove = async (id) => {
     if (!confirm('Xóa giao dịch này?')) return;
@@ -34,7 +36,9 @@ export default function Transactions() {
       <header className="page-head">
         <div>
           <h1>Giao dịch</h1>
-          <p className="muted">{monthLabel(month)}</p>
+          <p className="muted">
+            {currentGroup?.name || 'Sổ thu chi'} · {monthLabel(month)}
+          </p>
         </div>
         <button className="btn btn-primary" onClick={() => setEditing('new')}>
           + Thêm giao dịch
@@ -71,6 +75,7 @@ export default function Transactions() {
                   <small>
                     {formatDate(t.date)}
                     {t.note ? ` · ${t.note}` : ''}
+                    {t.user?.name ? ` · ${t.user.name}` : ''}
                   </small>
                 </div>
                 <span className={`tx-amount ${t.type}`}>

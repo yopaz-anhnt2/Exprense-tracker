@@ -10,6 +10,7 @@ import Dashboard from './pages/Dashboard';
 import Transactions from './pages/Transactions';
 import Categories from './pages/Categories';
 import Statistics from './pages/Statistics';
+import Groups from './pages/Groups';
 
 function Protected({ children }) {
   const { user, loading } = useAuth();
@@ -41,6 +42,7 @@ createRoot(document.getElementById('root')).render(
             <Route path="/transactions" element={<Transactions />} />
             <Route path="/categories" element={<Categories />} />
             <Route path="/statistics" element={<Statistics />} />
+            <Route path="/groups" element={<Groups />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

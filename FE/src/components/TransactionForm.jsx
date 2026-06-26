@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import api from '../api';
+import { useAuth } from '../auth';
 import { currentMonth } from '../utils';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
 export default function TransactionForm({ initial, onSaved, onCancel }) {
+  const { currentGroup } = useAuth();
   const [categories, setCategories] = useState([]);
   const [form, setForm] = useState({
     type: 'expense',
@@ -19,7 +21,7 @@ export default function TransactionForm({ initial, onSaved, onCancel }) {
 
   useEffect(() => {
     api.get('/categories').then((res) => setCategories(res.data));
-  }, []);
+  }, [currentGroup?.id]);
 
   const filtered = categories.filter((c) => c.type === form.type);
 

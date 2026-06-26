@@ -16,6 +16,15 @@ class ExpenseGroup extends Model
                 $group->invite_code = static::generateInviteCode();
             }
         });
+
+        // Mỗi nhóm mới luôn có sẵn quỹ "Chi tiêu hằng ngày" mặc định.
+        static::created(function (ExpenseGroup $group) {
+            $group->funds()->create([
+                'name' => 'Chi tiêu hằng ngày',
+                'type' => 'daily',
+                'is_default' => true,
+            ]);
+        });
     }
 
     public static function generateInviteCode(): string
@@ -35,6 +44,11 @@ class ExpenseGroup extends Model
     public function users()
     {
         return $this->belongsToMany(User::class)->withTimestamps();
+    }
+
+    public function funds()
+    {
+        return $this->hasMany(ExpenseFund::class);
     }
 
     public function categories()

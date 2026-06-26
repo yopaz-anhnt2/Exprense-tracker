@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Transaction extends Model
 {
-    protected $fillable = ['user_id', 'expense_group_id', 'category_id', 'type', 'amount', 'note', 'date'];
+    protected $fillable = ['user_id', 'expense_group_id', 'expense_fund_id', 'category_id', 'type', 'amount', 'note', 'date'];
 
     protected $casts = [
         'amount' => 'decimal:2',
@@ -21,6 +21,11 @@ class Transaction extends Model
     public function expenseGroup()
     {
         return $this->belongsTo(ExpenseGroup::class);
+    }
+
+    public function fund()
+    {
+        return $this->belongsTo(ExpenseFund::class, 'expense_fund_id');
     }
 
     public function category()

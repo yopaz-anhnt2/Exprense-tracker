@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ExpenseFund;
 use App\Models\ExpenseGroup;
 use App\Models\Transaction;
 use App\Services\ExpenseGroupNotificationService;
@@ -17,9 +18,10 @@ class TransactionController extends Controller
     public function index(Request $request)
     {
         $group = $this->currentGroup($request);
+        $fund = $this->resolveFund($request, $group);
 
         $query = Transaction::query()
-            ->where('expense_group_id', $group->id)
+            ->where('expense_fund_id', $fund->id)
             ->with(['category', 'user:id,name'])
             ->latest('date')
             ->latest('id');
@@ -40,11 +42,13 @@ class TransactionController extends Controller
     public function store(Request $request)
     {
         $group = $this->currentGroup($request);
+        $fund = $this->resolveFund($request, $group);
         $data = $this->validateData($request);
 
         $transaction = $request->user()->transactions()->create([
             ...$data,
             'expense_group_id' => $group->id,
+            'expense_fund_id' => $fund->id,
         ]);
 
         $this->notificationService->notifyTransactionCreated(
@@ -115,10 +119,11 @@ class TransactionController extends Controller
         $month = $request->input('month', now()->format('Y-m'));
         [$year, $m] = explode('-', $month);
         $group = $this->currentGroup($request);
+        $fund = $this->resolveFund($request, $group);
 
         $transactions = Transaction::query()
             ->with('category')
-            ->where('expense_group_id', $group->id)
+            ->where('expense_fund_id', $fund->id)
             ->whereYear('date', $year)
             ->whereMonth('date', $m)
             ->get();
@@ -163,9 +168,11 @@ class TransactionController extends Controller
                 ),
             ],
             'type' => "$rule|in:income,expense",
-            'amount' => "$rule|numeric|min:0",
+            'amount' => "$rule|numeric|min:0|max:10000000000",
             'note' => 'nullable|string|max:255',
             'date' => "$rule|date",
+        ], [
+            'amount.max' => 'Số tiền không được vượt quá 10 tỉ (10.000.000.000 ₫).',
         ]);
     }
 
@@ -176,6 +183,23 @@ class TransactionController extends Controller
         abort_unless($group, 422, 'Bạn chưa chọn nhóm sổ thu chi.');
 
         return $group;
+    }
+
+    /**
+     * Quỹ đang thao tác: theo fund_id nếu có, mặc định là quỹ "Chi tiêu hằng ngày".
+     */
+    private function resolveFund(Request $request, ExpenseGroup $group): ExpenseFund
+    {
+        $fundId = $request->integer('fund_id');
+
+        if ($fundId) {
+            $fund = ExpenseFund::where('expense_group_id', $group->id)->find($fundId);
+            abort_unless($fund, 422, 'Quỹ không hợp lệ.');
+
+            return $fund;
+        }
+
+        return $group->funds()->where('is_default', true)->firstOrFail();
     }
 
     private function authorizeEditor(Request $request, Transaction $transaction): void

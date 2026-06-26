@@ -1,16 +1,20 @@
 import { useEffect, useState } from 'react';
 import api from '../api';
 import { useAuth } from '../auth';
+import { useFunds } from '../funds';
+import FundSelector from '../components/FundSelector';
 import { currentMonth, formatMoney, monthLabel } from '../utils';
 
 export default function Statistics() {
   const { currentGroup } = useAuth();
+  const { currentFundId } = useFunds();
   const [month, setMonth] = useState(currentMonth());
   const [stats, setStats] = useState(null);
 
   useEffect(() => {
-    api.get('/statistics', { params: { month } }).then((res) => setStats(res.data));
-  }, [month, currentGroup?.id]);
+    if (!currentFundId) return;
+    api.get('/statistics', { params: { month, fund_id: currentFundId } }).then((res) => setStats(res.data));
+  }, [month, currentGroup?.id, currentFundId]);
 
   const expenseCats = (stats?.by_category || [])
     .filter((c) => c.type === 'expense')
@@ -32,6 +36,8 @@ export default function Statistics() {
         </div>
         <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
       </header>
+
+      <FundSelector />
 
       <div className="stat-grid">
         <div className="stat-card income">

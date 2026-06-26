@@ -1,27 +1,34 @@
 import { useEffect, useState } from 'react';
 import api from '../api';
 import { useAuth } from '../auth';
+import { useFunds } from '../funds';
 import Modal from '../components/Modal';
 import TransactionForm from '../components/TransactionForm';
+import FundSelector from '../components/FundSelector';
+import FundGoalCard from '../components/FundGoalCard';
 import { currentMonth, formatDate, formatMoney, monthLabel } from '../utils';
 
 export default function Dashboard() {
   const { user, currentGroup } = useAuth();
+  const { currentFund, currentFundId, loadFunds } = useFunds();
   const [stats, setStats] = useState(null);
   const [recent, setRecent] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const month = currentMonth();
 
   const load = () => {
-    api.get('/statistics', { params: { month } }).then((res) => setStats(res.data));
-    api.get('/transactions', { params: { month } }).then((res) => setRecent(res.data.slice(0, 5)));
+    if (!currentFundId) return;
+    const params = { month, fund_id: currentFundId };
+    api.get('/statistics', { params }).then((res) => setStats(res.data));
+    api.get('/transactions', { params }).then((res) => setRecent(res.data.slice(0, 5)));
   };
 
-  useEffect(load, [currentGroup?.id]);
+  useEffect(load, [currentGroup?.id, currentFundId]);
 
   const onSaved = () => {
     setShowForm(false);
     load();
+    loadFunds(); // cập nhật số dư quỹ
   };
 
   return (
@@ -37,6 +44,10 @@ export default function Dashboard() {
           + Thêm giao dịch
         </button>
       </header>
+
+      <FundSelector />
+
+      {currentFund?.type === 'purpose' && <FundGoalCard fund={currentFund} />}
 
       <div className="stat-grid">
         <div className="stat-card income">
@@ -56,7 +67,7 @@ export default function Dashboard() {
         <div className="stat-card balance">
           <span className="stat-icon">💼</span>
           <div>
-            <small>Số dư</small>
+            <small>Số dư tháng</small>
             <strong>{formatMoney(stats?.balance)}</strong>
           </div>
         </div>
@@ -94,7 +105,7 @@ export default function Dashboard() {
 
       {showForm && (
         <Modal title="Thêm giao dịch" onClose={() => setShowForm(false)}>
-          <TransactionForm onSaved={onSaved} onCancel={() => setShowForm(false)} />
+          <TransactionForm fundId={currentFundId} onSaved={onSaved} onCancel={() => setShowForm(false)} />
         </Modal>
       )}
     </div>

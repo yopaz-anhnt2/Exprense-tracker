@@ -5,7 +5,9 @@ import { currentMonth } from '../utils';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-export default function TransactionForm({ initial, onSaved, onCancel }) {
+const MAX_AMOUNT = 10_000_000_000; // 10 tỉ
+
+export default function TransactionForm({ initial, fundId, onSaved, onCancel }) {
   const { currentGroup } = useAuth();
   const [categories, setCategories] = useState([]);
   const [form, setForm] = useState({
@@ -28,12 +30,20 @@ export default function TransactionForm({ initial, onSaved, onCancel }) {
   const submit = async (e) => {
     e.preventDefault();
     setError('');
+
+    const amount = Number(form.amount);
+    if (amount > MAX_AMOUNT) {
+      setError('Số tiền không được vượt quá 10 tỉ (10.000.000.000 ₫).');
+      return;
+    }
+
     setSaving(true);
     try {
       const payload = {
         ...form,
-        amount: Number(form.amount),
+        amount,
         category_id: form.category_id || null,
+        fund_id: fundId,
       };
       if (initial?.id) {
         await api.put(`/transactions/${initial.id}`, payload);
@@ -74,6 +84,7 @@ export default function TransactionForm({ initial, onSaved, onCancel }) {
         <input
           type="number"
           min="0"
+          max={MAX_AMOUNT}
           step="1000"
           placeholder="0"
           value={form.amount}

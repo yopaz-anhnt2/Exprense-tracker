@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ExpenseFundController;
 use App\Http\Controllers\ExpenseGroupController;
 use App\Http\Controllers\ExpenseGroupNotificationController;
 use App\Http\Controllers\PushSubscriptionController;
@@ -24,6 +25,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/expense-group-notifications/read-all', [ExpenseGroupNotificationController::class, 'markAllRead']);
     Route::post('/expense-group-notifications/remind-fund', [ExpenseGroupNotificationController::class, 'remindFund'])
         ->middleware('throttle:3,1'); // chống spam: tối đa 3 lần/phút mỗi người
+    Route::get('/funds', [ExpenseFundController::class, 'index']);
+    Route::post('/funds', [ExpenseFundController::class, 'store']);
+    Route::put('/funds/{fund}', [ExpenseFundController::class, 'update']);
+    Route::delete('/funds/{fund}', [ExpenseFundController::class, 'destroy']);
+
     Route::get('/push/vapid-public-key', [PushSubscriptionController::class, 'vapidPublicKey']);
     Route::post('/push/subscriptions', [PushSubscriptionController::class, 'store']);
     Route::delete('/push/subscriptions', [PushSubscriptionController::class, 'destroy']);

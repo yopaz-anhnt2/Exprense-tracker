@@ -3,32 +3,38 @@ import api from '../api';
 import { useAuth } from '../auth';
 import Modal from '../components/Modal';
 import TransactionForm from '../components/TransactionForm';
+import FundSelector from '../components/FundSelector';
+import { useFunds } from '../funds';
 import { currentMonth, formatDate, formatMoney, monthLabel } from '../utils';
 
 export default function Transactions() {
   const { currentGroup } = useAuth();
+  const { currentFundId, loadFunds } = useFunds();
   const [month, setMonth] = useState(currentMonth());
   const [filter, setFilter] = useState('all');
   const [items, setItems] = useState([]);
   const [editing, setEditing] = useState(null); // object | 'new' | null
 
   const load = () => {
-    const params = { month };
+    if (!currentFundId) return;
+    const params = { month, fund_id: currentFundId };
     if (filter !== 'all') params.type = filter;
     api.get('/transactions', { params }).then((res) => setItems(res.data));
   };
 
-  useEffect(load, [month, filter, currentGroup?.id]);
+  useEffect(load, [month, filter, currentGroup?.id, currentFundId]);
 
   const remove = async (id) => {
     if (!confirm('Xóa giao dịch này?')) return;
     await api.delete(`/transactions/${id}`);
     load();
+    loadFunds();
   };
 
   const onSaved = () => {
     setEditing(null);
     load();
+    loadFunds();
   };
 
   return (
@@ -44,6 +50,8 @@ export default function Transactions() {
           + Thêm giao dịch
         </button>
       </header>
+
+      <FundSelector />
 
       <div className="toolbar">
         <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
@@ -114,6 +122,7 @@ export default function Transactions() {
                     date: editing.date?.slice(0, 10),
                   }
             }
+            fundId={currentFundId}
             onSaved={onSaved}
             onCancel={() => setEditing(null)}
           />

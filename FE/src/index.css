@@ -180,6 +180,17 @@ a:hover {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
 }
+/* Select: bỏ giao diện mặc định, thêm mũi tên riêng, vùng chạm lớn cho mobile */
+.field select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 50px;
+  padding-right: 42px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px;
+}
 .form-actions {
   display: flex;
   gap: 10px;
@@ -521,6 +532,9 @@ a:hover {
 .toolbar input[type='month'] {
   width: auto;
 }
+.toolbar .segmented {
+  flex: 1 1 100%; /* nhóm Tất cả/Thu/Chi xuống dòng riêng, chiếm trọn chiều ngang */
+}
 
 /* ---------- Bottom tab bar ---------- */
 .tabbar {
@@ -530,29 +544,32 @@ a:hover {
   display: flex;
   background: var(--surface);
   border-top: 1px solid var(--border);
-  padding: 6px 4px;
-  padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  padding: 10px 6px;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
 }
 .tab {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  padding: 6px 0;
+  justify-content: center;
+  gap: 5px;
+  min-height: 56px;
+  padding: 8px 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  border-radius: 12px;
+  border-radius: 14px;
 }
 .tab:hover {
   text-decoration: none;
 }
 .tab.active {
   color: var(--primary);
+  background: rgba(14, 165, 233, 0.1);
 }
 .tab-icon {
-  font-size: 21px;
+  font-size: 25px;
   line-height: 1;
 }
 
@@ -575,6 +592,9 @@ a:hover {
 .stat-card.balance {
   grid-column: 1 / -1; /* số dư chiếm full chiều ngang, nằm trên cùng */
   order: -1;
+}
+.stat-card > div {
+  min-width: 0; /* cho phép co lại để số tiền dài không tràn ra ngoài thẻ */
 }
 .stat-icon {
   width: 44px;
@@ -603,6 +623,7 @@ a:hover {
   display: block;
   font-size: 18px;
   margin-top: 2px;
+  overflow-wrap: anywhere; /* số tiền quá dài thì xuống dòng thay vì tràn */
 }
 .stat-card.balance strong {
   font-size: 22px;
@@ -642,6 +663,162 @@ a:hover {
 }
 .empty.compact {
   padding: 16px 10px;
+}
+.btn-link {
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  font-family: inherit;
+  padding: 4px;
+}
+
+/* ---------- Goals (Mục tiêu) ---------- */
+.goal-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.goal-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.goal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.goal-head strong {
+  font-size: 15px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.goal-actions {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.goal-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.goal-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+  transition: width 0.3s ease;
+}
+.goal-bar-fill.done {
+  background: var(--income);
+}
+.goal-figures {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.goal-figures strong {
+  color: var(--text);
+}
+.goal-percent {
+  font-weight: 700;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+.goal-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.goal-ok {
+  color: var(--income);
+}
+.goal-need {
+  color: var(--expense);
+}
+.goal-due {
+  color: var(--muted);
+}
+.goal-overdue {
+  color: var(--expense);
+}
+
+/* ---------- Funds (Quỹ) ---------- */
+.fund-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+.fund-tab {
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+}
+.fund-tab.active {
+  border-color: var(--primary);
+  background: rgba(14, 165, 233, 0.1);
+  color: var(--primary);
+}
+.fund-manage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fund-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.fund-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.fund-row-main strong {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fund-row-actions {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.fund-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--bg);
+  border-radius: 999px;
+  padding: 2px 8px;
 }
 
 /* ---------- Transaction list ---------- */

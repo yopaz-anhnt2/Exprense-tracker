@@ -50,14 +50,17 @@ return new class extends Migration
 
     public function down(): void
     {
+        // Phải bỏ khóa ngoại trước, vì MySQL dùng chính index composite này để đỡ khóa ngoại.
         Schema::table('transactions', function (Blueprint $table) {
+            $table->dropForeign(['expense_group_id']);
             $table->dropIndex(['expense_group_id', 'date']);
-            $table->dropConstrainedForeignId('expense_group_id');
+            $table->dropColumn('expense_group_id');
         });
 
         Schema::table('categories', function (Blueprint $table) {
+            $table->dropForeign(['expense_group_id']);
             $table->dropIndex(['expense_group_id', 'type']);
-            $table->dropConstrainedForeignId('expense_group_id');
+            $table->dropColumn('expense_group_id');
         });
     }
 };

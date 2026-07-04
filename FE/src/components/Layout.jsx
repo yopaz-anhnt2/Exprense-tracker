@@ -6,9 +6,9 @@ import { useNotifications } from '../notifications';
 const links = [
   { to: '/', label: 'Tổng quan', icon: '🏠', end: true },
   { to: '/transactions', label: 'Giao dịch', icon: '💸' },
+  { to: '/plan', label: 'Lịch trình', icon: '📅' },
   { to: '/statistics', label: 'Thống kê', icon: '📊' },
-  { to: '/categories', label: 'Danh mục', icon: '🏷️' },
-  { to: '/groups', label: 'Nhóm', icon: '👥' },
+  { to: '/settings', label: 'Cài đặt', icon: '⚙️' },
 ];
 
 export default function Layout() {

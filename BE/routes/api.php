@@ -5,6 +5,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ExpenseFundController;
 use App\Http\Controllers\ExpenseGroupController;
 use App\Http\Controllers\ExpenseGroupNotificationController;
+use App\Http\Controllers\FundPlanController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +30,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/funds', [ExpenseFundController::class, 'store']);
     Route::put('/funds/{fund}', [ExpenseFundController::class, 'update']);
     Route::delete('/funds/{fund}', [ExpenseFundController::class, 'destroy']);
+
+    // Lịch trình / kế hoạch chi tiêu của từng quỹ
+    Route::get('/funds/{fund}/plan-items', [FundPlanController::class, 'index']);
+    Route::post('/funds/{fund}/plan-items', [FundPlanController::class, 'store']);
+    Route::put('/funds/{fund}/plan-items/{item}', [FundPlanController::class, 'update']);
+    Route::delete('/funds/{fund}/plan-items/{item}', [FundPlanController::class, 'destroy']);
 
     Route::get('/push/vapid-public-key', [PushSubscriptionController::class, 'vapidPublicKey']);
     Route::post('/push/subscriptions', [PushSubscriptionController::class, 'store']);

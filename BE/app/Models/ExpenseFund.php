@@ -30,4 +30,9 @@ class ExpenseFund extends Model
     {
         return $this->hasMany(Transaction::class);
     }
+
+    public function planItems()
+    {
+        return $this->hasMany(FundPlanItem::class);
+    }
 }

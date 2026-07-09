@@ -85,7 +85,6 @@ export default function TransactionForm({ initial, fundId, onSaved, onCancel }) 
           type="number"
           min="0"
           max={MAX_AMOUNT}
-          step="1000"
           placeholder="0"
           value={form.amount}
           onChange={(e) => setForm({ ...form, amount: e.target.value })}

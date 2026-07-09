@@ -64,7 +64,6 @@ export default function FundForm({ initial, onSaved, onCancel }) {
           type="number"
           min="1"
           max={MAX_AMOUNT}
-          step="100000"
           placeholder="VD: 8000000"
           value={form.target_amount ?? ''}
           onChange={(e) => setForm({ ...form, target_amount: e.target.value })}

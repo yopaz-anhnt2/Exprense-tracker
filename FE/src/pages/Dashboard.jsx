@@ -1,35 +1,25 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import api from '../api';
 import { useAuth } from '../auth';
 import { useFunds } from '../funds';
-import Modal from '../components/Modal';
-import TransactionForm from '../components/TransactionForm';
 import FundSelector from '../components/FundSelector';
 import FundGoalCard from '../components/FundGoalCard';
 import { currentMonth, formatDate, formatMoney, monthLabel } from '../utils';
 
 export default function Dashboard() {
   const { user, currentGroup } = useAuth();
-  const { currentFund, currentFundId, loadFunds } = useFunds();
+  const { currentFund, currentFundId } = useFunds();
   const [stats, setStats] = useState(null);
   const [recent, setRecent] = useState([]);
-  const [showForm, setShowForm] = useState(false);
   const month = currentMonth();
 
-  const load = () => {
+  useEffect(() => {
     if (!currentFundId) return;
     const params = { month, fund_id: currentFundId };
     api.get('/statistics', { params }).then((res) => setStats(res.data));
     api.get('/transactions', { params }).then((res) => setRecent(res.data.slice(0, 5)));
-  };
-
-  useEffect(load, [currentGroup?.id, currentFundId]);
-
-  const onSaved = () => {
-    setShowForm(false);
-    load();
-    loadFunds(); // cập nhật số dư quỹ
-  };
+  }, [currentGroup?.id, currentFundId, month]);
 
   return (
     <div className="page">
@@ -40,9 +30,6 @@ export default function Dashboard() {
             {currentGroup?.name || 'Sổ thu chi'} · {monthLabel(month).toLowerCase()}
           </p>
         </div>
-        <button className="btn btn-primary" onClick={() => setShowForm(true)}>
-          + Thêm giao dịch
-        </button>
       </header>
 
       <FundSelector />
@@ -76,6 +63,7 @@ export default function Dashboard() {
       <section className="card">
         <div className="card-head">
           <h2>Giao dịch gần đây</h2>
+          <Link className="btn-link" to="/transactions">Xem tất cả →</Link>
         </div>
         {recent.length === 0 ? (
           <div className="empty">Chưa có giao dịch nào trong tháng này.</div>
@@ -102,12 +90,6 @@ export default function Dashboard() {
           </ul>
         )}
       </section>
-
-      {showForm && (
-        <Modal title="Thêm giao dịch" onClose={() => setShowForm(false)}>
-          <TransactionForm fundId={currentFundId} onSaved={onSaved} onCancel={() => setShowForm(false)} />
-        </Modal>
-      )}
     </div>
   );
 }

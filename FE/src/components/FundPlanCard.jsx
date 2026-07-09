@@ -116,34 +116,34 @@ export default function FundPlanCard({ fund, defaultOpen = false }) {
 
       {error && <div className="alert">{error}</div>}
 
-      <div className="plan-summary">
-        <div className="goal-figures">
-          <span>
-            Tổng dự kiến chi <strong>{formatMoney(total)}</strong>
-            {target != null && <> / {formatMoney(target)}</>}
-          </span>
-          {target != null && <span className={`goal-percent ${overBudget ? 'over' : ''}`}>{percent}%</span>}
-        </div>
-        {target != null && (
-          <div className="goal-bar">
-            <span
-              className={`goal-bar-fill ${overBudget ? 'over' : ''}`}
-              style={{ width: `${Math.min(100, percent)}%` }}
-            />
+      {loading && count === 0 && <div className="empty compact">Đang tải…</div>}
+
+      {count > 0 && (
+        <div className="plan-summary">
+          <div className="goal-figures">
+            <span>
+              Tổng dự kiến chi <strong>{formatMoney(total)}</strong>
+              {target != null && <> / {formatMoney(target)}</>}
+            </span>
+            {target != null && <span className={`goal-percent ${overBudget ? 'over' : ''}`}>{percent}%</span>}
           </div>
-        )}
-        <div className="plan-summary-meta muted">
-          {loading
-            ? 'Đang tải…'
-            : count === 0
-            ? 'Chưa có kế hoạch nào — bấm "Lên kế hoạch" để thêm việc.'
-            : target == null
-            ? `${count} mục · đặt "Mục tiêu / ngân sách" cho quỹ để so sánh.`
-            : overBudget
-            ? `⚠️ Vượt ngân sách ${formatMoney(total - target)} · ${summary.done_count}/${count} mục đã xong`
-            : `Còn lại ${formatMoney(target - total)} trong ngân sách · ${summary.done_count}/${count} mục đã xong`}
+          {target != null && (
+            <div className="goal-bar">
+              <span
+                className={`goal-bar-fill ${overBudget ? 'over' : ''}`}
+                style={{ width: `${Math.min(100, percent)}%` }}
+              />
+            </div>
+          )}
+          <div className="plan-summary-meta muted">
+            {target == null
+              ? `${count} mục · đặt "Mục tiêu / ngân sách" cho quỹ để so sánh.`
+              : overBudget
+              ? `⚠️ Vượt ngân sách ${formatMoney(total - target)} · ${summary.done_count}/${count} mục đã xong`
+              : `Còn lại ${formatMoney(target - total)} trong ngân sách · ${summary.done_count}/${count} mục đã xong`}
+          </div>
         </div>
-      </div>
+      )}
 
       {open && (
         <div className="plan">
